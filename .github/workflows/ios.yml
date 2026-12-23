@@ -1,0 +1,19 @@
+name: iOS build check
+# Compiles the iPhone app for the simulator. Installing on a real iPhone needs an Apple Developer
+# account for signing: see docs/RELEASE.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run cap:sync
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with: { name: macroform-ios-simulator, path: build/Build/Products/Release-iphonesimulator/App.app }
